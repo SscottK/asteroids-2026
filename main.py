@@ -22,6 +22,10 @@ def main():
     Shot.containers = (shots, drawable, updatable)
     asteroidfield = AsteroidField()    
     player = Player(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2)
+
+    font = pygame.font.Font(None, 36)
+    player_score = 0
+    
     
     while True:              
         for event in pygame.event.get():
@@ -31,17 +35,25 @@ def main():
         updatable.update(dt)
         for asteroid in asteroids:
             if asteroid.collides_with(player):
-                log_event("player_hit")
-                print("Game over!")
-                sys.exit()
+                player.take_damage(10)
+                log_event(f"player_hit: {player.health}")
+                if player.health <= 0:
+                    print("Game over!")
+                    sys.exit()
         for asteroid in asteroids:
             for shot in shots:
                 if asteroid.collides_with(shot):
                     log_event("asteroid_shot")
-                    asteroid.split()
+                    player_score += asteroid.split()
                     shot.kill()
         for renderable in drawable:
             renderable.draw(screen)
+        score_label = f"Score: {player_score}"
+        health_label = f"Health: {player.health}"
+        score_surface = font.render(score_label, True, (255, 255, 255))
+        health_surface = font.render(health_label, True, (255, 255, 255))
+        screen.blit(score_surface, (20, 20))
+        screen.blit(health_surface, (SCREEN_WIDTH - 150, 20))
         pygame.display.flip()        
         log_state() 
         dt = clock.tick(60) / 1000

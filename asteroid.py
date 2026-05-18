@@ -1,5 +1,5 @@
 from circleshape import CircleShape
-from constants import LINE_WIDTH, ASTEROID_MIN_RADIUS, SCORE
+from constants import LINE_WIDTH, ASTEROID_MIN_RADIUS
 from logger import log_event
 import random
 import pygame
@@ -23,13 +23,16 @@ class Asteroid(CircleShape):
             points = 50
         elif self.radius == 20:
             points = 100
-        else:
-            points = 0
-        self.kill()
+        
+        
         if self.radius <= ASTEROID_MIN_RADIUS:
+            log_event(f"points: {points}")
+            self.kill()
             return points
+        self.kill()
         log_event("asteroid_split")
-        log_event(f"points:{points}")
+        log_event(f"points: {points}")
+        
         angle = random.uniform(20, 50)
         rotate1 = self.velocity.rotate(angle)
         rotate2 = self.velocity.rotate(angle * -1) 
@@ -38,10 +41,9 @@ class Asteroid(CircleShape):
         asteroid2 = Asteroid(self.position.x, self.position.y, new_radius)
         asteroid1.velocity = rotate1 * 1.2
         asteroid2.velocity = rotate2 * 1.2
+        return points
 
         '''
-        add scoring for different size asteroids
-        100 points not working. figure it out
-        add player health
-        add 2 upgrades - bullet speed, bullet multiplier(1-2-3)
+        
+        add 2 upgrades - bullet speed, shot multiplier(1-2-3)
         ''' 
